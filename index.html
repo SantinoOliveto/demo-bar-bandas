@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Whiskey Resto Bar · Música en vivo, stand-up y teatro en Castelar</title>
+  <meta name="description" content="Whiskey Resto Bar, en Carlos Casares 970, Castelar. Bandas en vivo, stand-up, teatro y festivales, tragos, hamburguesas y reservas por WhatsApp." />
+  <meta name="theme-color" content="#070504" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" as="image" href="/renders/stage-wide-1400.webp" imagesrcset="/renders/stage-wide-m-480.webp 480w, /renders/stage-wide-m-960.webp 960w" imagesizes="100vw" media="(max-width: 768px)" />
+  <link rel="preload" as="image" href="/renders/stage-wide-1920.webp" imagesrcset="/renders/stage-wide-960.webp 960w, /renders/stage-wide-1400.webp 1400w, /renders/stage-wide-1920.webp 1920w" imagesizes="100vw" media="(min-width: 769px)" />
+</head>
+<body>
+  <a class="skip" href="#la-casa">Saltar al contenido</a>
+
+  <!-- ESCENARIO: fondo fijo. El 3D se monta en el canvas; los pósters son el respaldo sin 3D. -->
+  <div class="stage" aria-hidden="true">
+    <div class="stage__posters" data-posters>
+      <picture class="is-active" data-poster="stage-wide">
+        <source media="(max-width: 768px)" srcset="/renders/stage-wide-m-480.webp 480w, /renders/stage-wide-m-960.webp 960w" sizes="100vw" />
+        <img src="/renders/stage-wide-1400.webp" srcset="/renders/stage-wide-960.webp 960w, /renders/stage-wide-1400.webp 1400w, /renders/stage-wide-1920.webp 1920w" sizes="100vw" alt="" fetchpriority="high" />
+      </picture>
+    </div>
+    <canvas class="stage__canvas"></canvas>
+    <div class="stage__veil"></div>
+    <div class="stage__blur"></div>
+  </div>
+
+  <div class="loader" aria-hidden="true"><div class="loader__bar"><span></span></div></div>
+
+  <header class="nav" data-nav>
+    <a class="nav__logo" href="#inicio" aria-label="Whiskey Resto Bar, volver al inicio">
+      <img src="/logo.png" alt="Whiskey Resto Bar" width="860" height="604" />
+    </a>
+    <nav aria-label="Secciones">
+      <ul class="nav__links">
+        <li><a href="#la-casa">La casa</a></li>
+        <li><a href="#agenda">Agenda</a></li>
+        <li><a href="#carta">Carta</a></li>
+        <li><a href="#galeria">Galería</a></li>
+        <li><a href="#faq">Preguntas</a></li>
+      </ul>
+    </nav>
+    <a class="btn btn--sec btn--sm nav__cta" data-wa="general" href="#mesa">Reservar</a>
+  </header>
+
+  <!-- Indicador de pasos (lo arma main.ts a partir de los aria-label de cada paso) -->
+  <nav class="dots" aria-label="Pasos" data-dots></nav>
+
+  <!-- PASOS: cada <section data-step> ocupa la pantalla. El orden de acá es el orden de la página. -->
+  <main id="main" class="steps" data-steps>
+    <section class="step step--hero" id="inicio" data-step aria-label="Inicio" data-hero></section>
+
+    <section class="step step--pitch" id="la-casa" data-step aria-label="La casa" data-pitch></section>
+
+    <section class="step step--mesa" id="mesa" data-step aria-label="Tu mesa y tu fecha" data-mesa></section>
+
+    <section class="step step--agenda agenda" id="agenda" data-step aria-label="Agenda">
+      <div class="step__in agenda__in">
+        <header class="agenda__head" data-in>
+          <p class="kicker">Agenda</p>
+          <h2 id="agenda-title" class="agenda__title">Qué pasa arriba del escenario.</h2>
+          <p class="agenda__lede">Bandas, stand-up, teatro y lo que venga. Tocá una noche para ver quién sube, cuánto sale la entrada y reservar mesa.</p>
+        </header>
+        <div class="cal" data-cal>
+          <div class="cal__ticket" data-in>
+            <div class="cal__bar">
+              <h3 class="cal__month" aria-live="polite" data-cal-title></h3>
+              <div class="cal__nav">
+                <button type="button" class="btn btn--ico cal__arrow" data-cal-prev aria-label="Mes anterior"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+                <button type="button" class="btn btn--ico cal__arrow" data-cal-next aria-label="Mes siguiente"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+              </div>
+            </div>
+            <div class="cal__filters" role="group" aria-label="Filtrar por tipo de evento" data-cal-types></div>
+            <div class="cal__filters cal__filters--genre" role="group" aria-label="Filtrar por género" data-cal-genres hidden></div>
+            <div class="cal__week" aria-hidden="true"><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span></div>
+            <div class="cal__grid" role="grid" aria-labelledby="agenda-title" data-cal-grid data-keys-local></div>
+            <div class="cal__status" role="status" data-cal-status></div>
+            <p class="cal__hint" aria-hidden="true">Deslizá a los costados para cambiar de mes</p>
+          </div>
+          <div class="cal__side" data-in>
+            <p class="kicker">Este mes</p>
+            <ol class="cal__list scroll" data-cal-list data-scroll aria-label="Shows del mes"></ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="step step--carta menu" id="carta" data-step aria-label="Carta">
+      <div class="menu__art" aria-hidden="true" data-in>
+        <div class="menu__bgs" data-menu-bgs></div>
+        <div class="menu__bubbles"></div>
+      </div>
+      <div class="menu__sweep" aria-hidden="true"></div>
+      <div class="step__in menu__in">
+        <div class="menu__side" data-in>
+          <p class="kicker">Para comer y tomar</p>
+          <h2 id="menu-title" class="display">Carta</h2>
+          <div class="menu__nav">
+            <ul class="menu__tabs" data-menu-tabs role="tablist" aria-label="Categorías de la carta" data-keys-local></ul>
+            <span class="menu__ind" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="menu__panels scroll" data-menu-panels data-scroll data-in></div>
+      </div>
+    </section>
+
+    <section class="step step--galeria gallery" id="galeria" data-step aria-label="Galería">
+      <div class="step__in gallery__in">
+        <header class="gallery__head" data-in>
+          <p class="kicker">Galería</p>
+          <h2 id="gallery-title" class="poster">Lo que ves desde la barra.</h2>
+        </header>
+        <div class="car" data-car data-in role="region" aria-roledescription="carrusel" aria-labelledby="gallery-title">
+          <div class="car__track" data-car-track data-keys-local="x" tabindex="0" aria-label="Fotos. Usá las flechas izquierda y derecha para pasar."></div>
+          <div class="car__ctrl">
+            <button type="button" class="btn btn--ico car__arrow" data-car-prev aria-label="Foto anterior"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+            <div class="car__dots" data-car-dots aria-hidden="true"></div>
+            <p class="car__count" data-car-count aria-live="polite"></p>
+            <button type="button" class="btn btn--ico car__arrow" data-car-next aria-label="Foto siguiente"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="step step--opiniones quotes" id="opiniones" data-step aria-label="Opiniones">
+      <div class="step__in quotes__in">
+        <h2 id="quotes-title" class="kicker" data-in>Lo que dicen los que vienen</h2>
+        <div class="quotes__stage" data-quotes data-in aria-live="off"></div>
+        <div class="quotes__ctrl" data-in>
+          <button type="button" class="btn btn--ico car__arrow" data-q-prev aria-label="Opinión anterior"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+          <button type="button" class="btn btn--ico car__arrow" data-q-play aria-label="Pausar"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="i-pause" d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2" fill="none"/><path class="i-play" d="M8 5l11 7-11 7z" fill="currentColor"/></svg></button>
+          <button type="button" class="btn btn--ico car__arrow" data-q-next aria-label="Opinión siguiente"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+          <p class="quotes__count" data-q-count></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="step step--faq faq" id="faq" data-step aria-label="Preguntas">
+      <div class="step__in faq__in">
+        <div class="faq__side" data-in>
+          <p class="kicker">Preguntas</p>
+          <h2 id="faq-title" class="poster">Antes de venir.</h2>
+          <p class="faq__more">¿Te quedó alguna duda? Escribinos por WhatsApp y te contestamos.</p>
+        </div>
+        <div class="faq__list scroll" data-faq data-scroll data-in></div>
+      </div>
+    </section>
+
+    <section class="step step--cierre cta" id="reservar" data-step aria-label="Reservar">
+      <div class="step__in cta__in">
+        <div class="cta__main">
+          <h2 id="cta-title" class="cta__title" data-in><span class="line">¿Venís</span><span class="line">este finde?</span></h2>
+          <a class="btn btn--lg" data-wa="general" href="#mesa" data-in>
+            Escribinos por WhatsApp<span class="btn__arr" data-ico="arrow"></span>
+          </a>
+        </div>
+        
+      </div>
+    </section>
+
+    <section class="step step--datos" id="datos" data-step aria-label="Dónde y cuándo">
+      <div class="step__in datos__in">
+        <footer class="footer">
+          <h2 class="footer__logo" data-in><img src="/logo.png" alt="Whiskey Resto Bar" width="860" height="604" loading="lazy" decoding="async" data-light-rest /></h2>
+          <dl class="footer__rows" data-in>
+            <div class="footer__row"><dt>Dónde</dt><dd><a class="btn btn--link" data-maps href="#"><span data-ico="pin"></span><span>Carlos Casares 970, Castelar</span></a></dd></div>
+            <div class="footer__row"><dt>Cuándo</dt><dd><span class="footer__val"><span data-ico="clock"></span><span data-hours></span></span></dd></div>
+            <div class="footer__row"><dt>Redes</dt><dd><ul class="footer__social" data-social></ul></dd></div>
+          </dl>
+          <p class="footer__fine" data-in>Demo · artistas, precios y opiniones ficticios · imágenes generadas por código</p>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <!-- Ficha de la noche (agenda). Fuera de <main> para poder marcar el resto como inert. -->
+  <div class="sheet" data-sheet hidden>
+    <div class="sheet__backdrop" data-sheet-close></div>
+    <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <span class="sheet__grip" aria-hidden="true" data-sheet-grip></span>
+      <button type="button" class="btn btn--ico sheet__close" data-sheet-close aria-label="Cerrar la ficha"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.6"/></svg></button>
+      <div data-sheet-body></div>
+    </div>
+  </div>
+
+  <div class="grain" aria-hidden="true"></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

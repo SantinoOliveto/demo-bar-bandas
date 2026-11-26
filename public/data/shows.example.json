@@ -1,0 +1,157 @@
+[
+  {
+    "id": "ceniza-de-junio-invierno",
+    "offsetDias": 1, "hora": "22:00",
+    "tipo": "musica-en-vivo", "estado": "publicado",
+    "titulo": "Ceniza de Junio presenta «Invierno»",
+    "descripcion": "Vienen de La Plata con disco nuevo. Temas largos, mucho volumen y un cierre de diez minutos que conviene escuchar parado.",
+    "participantes": [
+      { "nombre": "Ceniza de Junio", "rol": "Banda", "genero": "Doom / post-metal", "origen": "La Plata",
+        "descripcion": "Cuarteto de riffs lentos y voces que aparecen cuando menos te lo esperás.",
+        "fotos": [{ "url": "renders/guitar-960.webp", "alt": "Guitarra sunburst bajo luz ámbar" }, { "url": "renders/amp-960.webp", "alt": "Combo valvular dorado" }],
+        "links": { "instagram": "https://example.com/instagram/ceniza-de-junio", "spotify": "https://example.com/spotify/ceniza-de-junio" } }
+    ],
+    "entrada": { "precio": 9000, "estado": "disponible", "url": "https://example.com/entradas/ceniza-de-junio" }
+  },
+  {
+    "id": "festival-oeste-pesado",
+    "offsetDias": 2, "hora": "20:30",
+    "tipo": "festival", "estado": "publicado",
+    "titulo": "Oeste Pesado",
+    "descripcion": "Tres bandas del oeste en una sola noche. Arranca temprano y termina fuerte.",
+    "participantes": [
+      { "nombre": "Vidrio Molido", "rol": "Abre", "genero": "Punk rock", "origen": "Morón",
+        "descripcion": "Canciones de dos minutos, una atrás de la otra. Si estás adelante, traé tapones.",
+        "fotos": [{ "url": "renders/cable-960.webp", "alt": "Cable de instrumento enrollado" }],
+        "links": { "instagram": "https://example.com/instagram/vidrio-molido" } },
+      { "nombre": "Mala Leche Eléctrica", "rol": "Segunda banda", "genero": "Hard rock", "origen": "Haedo",
+        "descripcion": "Cuatro amigos que tocan cada show como si fuera el último.",
+        "fotos": [{ "url": "renders/guitar-body-960.webp", "alt": "Cuerpo de una guitarra eléctrica de cerca" }],
+        "links": { "youtube": "https://example.com/youtube/mala-leche" } },
+      { "nombre": "Tráfico de Almas", "rol": "Cierra", "genero": "Thrash metal", "origen": "San Justo",
+        "descripcion": "Doble bombo y riffs a toda velocidad.",
+        "fotos": [{ "url": "renders/drums-960.webp", "alt": "Batería bordó con platillos" }],
+        "links": { "instagram": "https://example.com/instagram/trafico-de-almas", "spotify": "https://example.com/spotify/trafico-de-almas" } }
+    ],
+    "entrada": { "precio": 12000, "estado": "ultimas", "url": "https://example.com/entradas/oeste-pesado" }
+  },
+  {
+    "id": "tano-ibarzabal-sobremesa",
+    "offsetDias": 4, "hora": "21:30",
+    "tipo": "stand-up", "estado": "publicado",
+    "titulo": "Tano Ibarzábal: «Sobremesa»",
+    "descripcion": "Una hora sobre la familia, el tren Sarmiento y por qué nadie en el oeste sabe salir de un grupo de WhatsApp.",
+    "participantes": [
+      { "nombre": "Tano Ibarzábal", "rol": "Comediante", "genero": "Stand-up", "origen": "Ramos Mejía",
+        "fotos": [{ "url": "renders/mic-960.webp", "alt": "Micrófono de escenario en su pie" }],
+        "links": { "instagram": "https://example.com/instagram/tano-ibarzabal" } }
+    ],
+    "entrada": { "precio": 6000, "estado": "disponible" }
+  },
+  {
+    "id": "show-cancelado-ejemplo",
+    "offsetDias": 5, "hora": "22:00",
+    "tipo": "musica-en-vivo", "estado": "cancelado",
+    "titulo": "Show cancelado (no aparece en la agenda)",
+    "participantes": [{ "nombre": "Banda de prueba", "rol": "Banda", "fotos": [] }],
+    "entrada": { "precio": 5000, "estado": "disponible" }
+  },
+  {
+    "id": "delta-oeste",
+    "offsetDias": 6, "hora": "21:00",
+    "tipo": "musica-en-vivo", "estado": "publicado",
+    "titulo": "Delta Oeste",
+    "descripcion": "Armónica, slide y un setlist que deciden arriba del escenario. La noche más tranquila de la semana, ideal para venir a comer.",
+    "participantes": [
+      { "nombre": "Delta Oeste", "rol": "Banda", "genero": "Blues rock", "origen": "Ituzaingó",
+        "fotos": [{ "url": "renders/amp-960.webp", "alt": "Panel de un amplificador valvular" }],
+        "links": { "spotify": "https://example.com/spotify/delta-oeste", "web": "https://example.com/delta-oeste" } }
+    ],
+    "entrada": { "precio": 6000, "estado": "disponible", "url": "https://example.com/entradas/delta-oeste" }
+  },
+  {
+    "id": "los-que-se-quedan",
+    "offsetDias": 8, "hora": "20:30",
+    "tipo": "teatro", "estado": "publicado",
+    "titulo": "Los que se quedan",
+    "descripcion": "Tres hermanos vacían la casa de su vieja en Castelar y no se ponen de acuerdo en nada. Comedia dramática, una hora y diez.",
+    "participantes": [
+      { "nombre": "Compañía La Tranquera", "rol": "Elenco", "genero": "Comedia dramática", "origen": "Castelar",
+        "fotos": [{ "url": "renders/stage-wide-960.webp", "alt": "El escenario de Whiskey con luz cálida" }],
+        "links": { "instagram": "https://example.com/instagram/la-tranquera" } }
+    ],
+    "entrada": { "precio": 7000, "estado": "disponible", "url": "https://example.com/entradas/los-que-se-quedan" }
+  },
+  {
+    "id": "microfono-abierto",
+    "offsetDias": 9, "hora": "20:00",
+    "tipo": "stand-up", "estado": "publicado",
+    "titulo": "Micrófono abierto",
+    "descripcion": "Cinco minutos cada uno, sin red. Si querés subir, anotate en la barra.",
+    "participantes": [
+      { "nombre": "Comediantes del oeste", "rol": "Open mic", "genero": "Stand-up",
+        "fotos": [{ "url": "renders/mic-960.webp", "alt": "Micrófono de escenario" }] }
+    ],
+    "entrada": { "precio": 0, "estado": "gratis" }
+  },
+  {
+    "id": "satelites-de-ituzaingo",
+    "offsetDias": 9, "hora": "22:30",
+    "tipo": "musica-en-vivo", "estado": "publicado",
+    "titulo": "Los Satélites de Ituzaingó",
+    "descripcion": "Clásicos de los 80 y 90 mezclados con temas propios. Es la noche en la que todo el bar termina cantando.",
+    "participantes": [
+      { "nombre": "Los Satélites de Ituzaingó", "rol": "Banda", "genero": "Rock nacional", "origen": "Ituzaingó",
+        "fotos": [{ "url": "renders/guitar-960.webp", "alt": "Guitarra eléctrica en su pie" }],
+        "links": { "instagram": "https://example.com/instagram/los-satelites" } }
+    ],
+    "entrada": { "precio": 7000, "estado": "disponible" }
+  },
+  {
+    "id": "feria-fanzines-vinilos",
+    "offsetDias": 12, "hora": "17:00",
+    "tipo": "cultural", "estado": "publicado",
+    "titulo": "Feria de fanzines y vinilos",
+    "descripcion": "Puestos de editoriales chicas, disquerías del barrio y un DJ pasando lo que se va vendiendo.",
+    "participantes": [
+      { "nombre": "Colectivo Página Suelta", "rol": "Organiza", "genero": "Feria", "origen": "Morón",
+        "fotos": [{ "url": "renders/cymbal-960.webp", "alt": "Platillo de bronce bajo luz cálida" }],
+        "links": { "web": "https://example.com/pagina-suelta" } }
+    ],
+    "entrada": { "precio": 0, "estado": "gratis" }
+  },
+  {
+    "id": "hija-de-tormenta",
+    "offsetDias": 15, "hora": "22:00",
+    "tipo": "musica-en-vivo", "estado": "publicado",
+    "titulo": "Hija de Tormenta",
+    "descripcion": "Dos guitarras armonizadas y una voz que llega arriba sin esfuerzo.",
+    "participantes": [
+      { "nombre": "Hija de Tormenta", "rol": "Banda", "genero": "Heavy metal", "origen": "Morón",
+        "fotos": [{ "url": "renders/guitar-body-960.webp", "alt": "Detalle del cuerpo de una guitarra" }],
+        "links": { "instagram": "https://example.com/instagram/hija-de-tormenta", "youtube": "https://example.com/youtube/hija-de-tormenta" } }
+    ],
+    "entrada": { "precio": 10000, "estado": "agotado", "url": "https://example.com/entradas/hija-de-tormenta" }
+  },
+  {
+    "id": "polvo-rojo",
+    "offsetDias": 16, "hora": "22:00",
+    "tipo": "musica-en-vivo", "estado": "publicado",
+    "titulo": "Polvo Rojo",
+    "descripcion": "Stoner de ruta: fuzz, bajo al frente y temas que se estiran hasta que alguien pide la última.",
+    "participantes": [
+      { "nombre": "Polvo Rojo", "rol": "Banda", "genero": "Stoner", "origen": "Merlo",
+        "fotos": [{ "url": "renders/drums-960.webp", "alt": "Batería bordó" }],
+        "links": { "spotify": "https://example.com/spotify/polvo-rojo" } }
+    ],
+    "entrada": { "precio": 8000, "estado": "ultimas", "url": "https://example.com/entradas/polvo-rojo" }
+  },
+  {
+    "id": "borrador-ejemplo",
+    "offsetDias": 22, "hora": "21:00",
+    "tipo": "teatro", "estado": "borrador",
+    "titulo": "Borrador (no aparece hasta publicarlo)",
+    "participantes": [{ "nombre": "Elenco a confirmar", "rol": "Elenco", "fotos": [] }],
+    "entrada": { "precio": 0, "estado": "gratis" }
+  }
+]
