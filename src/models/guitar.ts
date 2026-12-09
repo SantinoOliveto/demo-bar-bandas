@@ -79,7 +79,7 @@ function spruceTop(b: ReturnType<typeof bounds>) {
 /** Cilindro fino entre dos puntos (cuerdas, caños) */
 export function rod(a: THREE.Vector3, b: THREE.Vector3, r: number, mat: THREE.Material, seg = 8) {
   const len = a.distanceTo(b);
-  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, seg, 1), mat);
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, Math.max(12, seg), 1), mat); // mínimo 12 lados: sin facetas en pies y varillas
   m.position.copy(a).add(b).multiplyScalar(0.5);
   m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
   return m;
@@ -152,7 +152,7 @@ export function buildGuitar(kind: GuitarKind) {
   // Trastes (instanciados)
   const fretPos: number[] = [];
   for (let n = 1; n <= 22; n++) { const y = nutY - scale * (1 - Math.pow(2, -n / 12)); if (y > fbEnd + 0.004) fretPos.push(y); }
-  const frets = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.0011, 0.0011, 1, 6), M.nickel(), fretPos.length);
+  const frets = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.0011, 0.0011, 1, 6), M.nickel().clone(), fretPos.length); // clon: ver knobs en gear.ts
   const mtx = new THREE.Matrix4();
   fretPos.forEach((y, i) => {
     mtx.compose(new THREE.Vector3(0, y, fbZ + 0.003), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 2), new THREE.Vector3(1, width(y), 1));

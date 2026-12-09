@@ -7,9 +7,16 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "dev:lan": "vite --host",
+    "preview:lan": "npm run build && vite preview --host",
+    "tunnel": "npx --yes cloudflared tunnel --url http://localhost:4173",
     "renders": "node scripts/render.mjs",
     "check:agenda": "node scripts/check-agenda.ts",
-    "shots": "node scripts/shots.mjs"
+    "check:stagelight": "node scripts/check-stagelight.ts",
+    "test:e2e": "playwright test",
+    "shots": "node scripts/shots.mjs",
+    "hero-shot": "node scripts/hero-shot.mjs",
+    "analyze": "vite build --mode analyze"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.0",
@@ -18,8 +25,11 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.1",
     "@types/three": "^0.187.0",
     "playwright": "^1.65.1",
+    "rollup-plugin-visualizer": "^7.3.0",
     "sharp": "^0.35.5",
     "typescript": "^7.0.2",
     "vite": "^8.3.8"

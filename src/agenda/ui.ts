@@ -5,6 +5,15 @@ import type { ShowsRepository } from './repository';
 import { BAR, MESSAGES, waLink, fmtPrice } from '../config';
 import { icon, LABEL } from '../icons';
 
+/** ícono del tipo de evento (decorativo: el nombre del tipo siempre está en el texto o en el aria-label del control) */
+const typeIco = (tipo: string, size: number) => icon(tipo, size, `ico--type ico--${tipo}`);
+/** marcas de una celda: hasta dos íconos (uno por tipo) y "+N" si hay más shows ese día */
+const marks = (ev: Show[]) => {
+  const types = [...new Set(ev.map((s) => s.tipo))].slice(0, 2);
+  const more = ev.length - types.length;
+  return types.map((t) => typeIco(t, 14)).join('') + (more > 0 ? `<span class="day__more">+${more}</span>` : '');
+};
+
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('es-AR', { timeZone: TZ, ...o });
@@ -55,12 +64,12 @@ export function mountAgenda(root: HTMLElement, { repo, onOpen, lockScroll, revea
     const on = box.querySelector<HTMLElement>('[aria-pressed="true"]'), b = box.querySelector<HTMLElement>('.tabs__beam');
     if (!on || !b) return;
     if (!animate) b.style.transition = 'none';
-    b.style.width = `${on.offsetWidth}px`; b.style.transform = `translateX(${on.offsetLeft}px)`;
+    b.style.transform = `translateX(${on.offsetLeft}px) scaleX(${on.offsetWidth / 100})`; // base de 100 px: solo transform
     if (!animate) { void b.offsetWidth; b.style.transition = ''; }
     if (animate) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   };
   const chip = (val: string, label: string, on: boolean, data: string) =>
-    `<button type="button" class="btn btn--tab" data-${data}="${esc(val)}" aria-pressed="${on}"><i class="mk mk--${data === 'type' && val !== 'todo' ? val : 'led'}" aria-hidden="true"></i>${esc(label)}</button>`;
+    `<button type="button" class="btn btn--tab" data-${data}="${esc(val)}" aria-pressed="${on}">${data === 'type' && val !== 'todo' ? typeIco(val, 16) : '<i class="mk mk--led" aria-hidden="true"></i>'}${esc(label)}</button>`;
   const renderTypes = () => {
     typesBox.innerHTML = chip('todo', 'Todo', type === 'todo', 'type') + (Object.keys(TYPE_LABEL) as EventType[]).map((t) => chip(t, TYPE_LABEL[t], type === t, 'type')).join('') + BEAM;
     beam(typesBox, false);
@@ -108,10 +117,12 @@ export function mountAgenda(root: HTMLElement, { repo, onOpen, lockScroll, revea
     for (let d = 1; d <= days; d++) {
       const k = key(y, m, d), ev = map.get(k) ?? [];
       const date = new Date(`${k}T12:00:00-03:00`);
-      const label = `${fLong.format(date)}${k === today ? ', hoy' : ''}${ev.length ? `: ${ev.map((s) => `${s.titulo} (${TYPE_LABEL[s.tipo]}, ${time(s)})`).join('; ')}` : ', sin shows'}`;
-      cells.push(`<div role="gridcell"><button type="button" class="day${k === selDay ? ' is-sel' : ''}${ev.length ? ' has-ev' : ''}${ev.length > 1 ? ' is-multi' : ''}${k === today ? ' is-today' : ''}${k < today ? ' is-past' : ''}" data-day="${k}" tabindex="${k === focusDay ? 0 : -1}" aria-label="${esc(label)}"${ev.length ? '' : ' aria-disabled="true"'}>
+      // el nombre accesible empieza con lo que se ve en la celda (número, banda, +N), así el control por voz lo encuentra
+      const seen = ev.length ? `${d} ${ev[0].participantes[0].nombre}${ev.length > 1 ? ` +${ev.length - 1}` : ''}, ` : '';
+      const label = `${seen}${fLong.format(date)}${k === today ? ', hoy' : ''}${ev.length ? `: ${ev.map((s) => `${s.titulo} (${TYPE_LABEL[s.tipo]}, ${time(s)})`).join('; ')}` : ', sin shows'}`;
+      cells.push(`<div role="gridcell"><button type="button" class="day${k === selDay ? ' is-sel' : ''}${ev.length ? ' has-ev' : ''}${k === today ? ' is-today' : ''}${k < today ? ' is-past' : ''}" data-day="${k}" tabindex="${k === focusDay ? 0 : -1}" aria-label="${esc(label)}"${ev.length ? '' : ' aria-disabled="true"'}>
         <span class="day__n">${d}</span>
-        ${ev.length ? `<span class="day__mk" aria-hidden="true">${ev.map((s) => `<i class="mk mk--${s.tipo}"></i>`).join('')}</span><span class="day__t" aria-hidden="true">${esc(ev[0].participantes[0].nombre)}${ev.length > 1 ? ` <em>+${ev.length - 1}</em>` : ''}</span>` : ''}
+        ${ev.length ? `<span class="day__mk" aria-hidden="true">${marks(ev)}</span><span class="day__t" aria-hidden="true">${esc(ev[0].participantes[0].nombre)}${ev.length > 1 ? ` <em>+${ev.length - 1}</em>` : ''}</span>` : ''}
       </button></div>`);
     }
     while (cells.length % 7) cells.push('<div role="gridcell" class="day day--pad"></div>');
@@ -124,7 +135,7 @@ export function mountAgenda(root: HTMLElement, { repo, onOpen, lockScroll, revea
     list.innerHTML = month.flatMap(([k, ev]) => ev.map((s) => `
       <li><button type="button" class="row${k < today ? ' is-past' : ''}" data-day="${k}" data-show="${esc(s.id)}">
         <span class="row__d"><b>${Number(k.slice(8))}</b>${esc(fShortDay.format(new Date(s.fecha)).replace('.', ''))}</span>
-        <span class="row__main"><span class="row__t">${esc(s.titulo)}</span><span class="row__meta"><i class="mk mk--${s.tipo}" aria-hidden="true"></i>${esc(TYPE_LABEL[s.tipo])} · ${time(s)} h${s.entrada.estado === 'agotado' || s.entrada.estado === 'ultimas' ? ` · <em>${TICKET_LABEL[s.entrada.estado]}</em>` : ''}</span></span>
+        <span class="row__main"><span class="row__t">${esc(s.titulo)}</span><span class="row__meta">${typeIco(s.tipo, 14)}${esc(TYPE_LABEL[s.tipo])} · ${time(s)} h${s.entrada.estado === 'agotado' || s.entrada.estado === 'ultimas' ? ` · <em>${TICKET_LABEL[s.entrada.estado]}</em>` : ''}</span></span>
         <span class="row__go" aria-hidden="true">→</span>
       </button></li>`)).join('');
     if (!loading && !error) {
@@ -231,7 +242,7 @@ export function mountAgenda(root: HTMLElement, { repo, onOpen, lockScroll, revea
     const thumbs = s.participantes.flatMap((p) => p.fotos);
     return `<article class="night night--${s.tipo}" id="night-${esc(s.id)}" aria-labelledby="${n > 1 ? `nt-${esc(s.id)}` : 'sheet-title'}">
       <figure class="night__photo"><img src="${esc(ph.url)}" alt="${esc(ph.alt)}" data-main decoding="async" />
-        <figcaption><i class="mk mk--${s.tipo}" aria-hidden="true"></i>${TYPE_LABEL[s.tipo]}</figcaption></figure>
+        <figcaption>${typeIco(s.tipo, 16)}${TYPE_LABEL[s.tipo]}</figcaption></figure>
       ${thumbs.length > 1 ? `<div class="night__thumbs" role="group" aria-label="Más fotos">${thumbs.map((f, k) => `<button type="button" data-photo="${esc(f.url)}" data-alt="${esc(f.alt)}" aria-pressed="${k === 0}"><img src="${esc(f.url)}" alt="" loading="lazy" /><span class="sr-only">Ver foto: ${esc(f.alt)}</span></button>`).join('')}</div>` : ''}
       ${n > 1 ? `<p class="night__step">${i + 1} de ${n} · ${time(s)} h</p><h3 id="nt-${esc(s.id)}">${esc(s.titulo)}</h3>` : ''}
       <dl class="night__facts">

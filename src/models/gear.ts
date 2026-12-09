@@ -35,7 +35,7 @@ export function buildMic() {
 /** Cable con curvas suaves por puntos */
 export function cable(points: THREE.Vector3[], r = 0.0035, segs = 120) {
   const c = new THREE.CatmullRomCurve3(points, false, 'catmullrom', 0.4);
-  const m = new THREE.Mesh(new THREE.TubeGeometry(c, S(segs), r, 6, false), M.cable());
+  const m = new THREE.Mesh(new THREE.TubeGeometry(c, S(segs), r, 10, false), M.cable());
   m.castShadow = true;
   return m;
 }
@@ -186,7 +186,7 @@ export function buildMixer() {
   desk.add(body);
   const knobGeo = new THREE.CylinderGeometry(0.006, 0.0065, 0.012, 12);
   const cols = 12, rows = 7;
-  const knobs = new THREE.InstancedMesh(knobGeo, M.plasticBlack(), cols * rows);
+  const knobs = new THREE.InstancedMesh(knobGeo, M.plasticBlack().clone(), cols * rows); // clon: un material compartido entre InstancedMesh y Mesh hace que three recalcule el programa en cada cambio (8 veces por frame, mucha basura)
   const m4 = new THREE.Matrix4();
   for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) { m4.setPosition(-0.26 + c * 0.044, 0.031, -0.2 + r * 0.03); knobs.setMatrixAt(c * rows + r, m4); }
   desk.add(knobs);

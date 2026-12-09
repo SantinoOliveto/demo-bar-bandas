@@ -3,34 +3,70 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Whiskey Resto Bar · Música en vivo, stand-up y teatro en Castelar</title>
-  <meta name="description" content="Whiskey Resto Bar, en Carlos Casares 970, Castelar. Bandas en vivo, stand-up, teatro y festivales, tragos, hamburguesas y reservas por WhatsApp." />
+  <title>Whiskey Resto Bar · Música en vivo en Castelar</title>
+  <meta name="description" content="Whiskey Resto Bar, en Carlos Casares 970, Castelar. Música en vivo de jueves a sábado, tragos, hamburguesas y reservas por WhatsApp." />
   <meta name="theme-color" content="#070504" />
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="preload" as="image" href="/renders/stage-wide-1400.webp" imagesrcset="/renders/stage-wide-m-480.webp 480w, /renders/stage-wide-m-960.webp 960w" imagesizes="100vw" media="(max-width: 768px)" />
-  <link rel="preload" as="image" href="/renders/stage-wide-1920.webp" imagesrcset="/renders/stage-wide-960.webp 960w, /renders/stage-wide-1400.webp 1400w, /renders/stage-wide-1920.webp 1920w" imagesizes="100vw" media="(min-width: 769px)" />
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <!-- Vista previa al compartir. %SITE% lo completa el build con SITE_URL (vite.config.ts): tiene que ser absoluta -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Whiskey Resto Bar" />
+  <meta property="og:locale" content="es_AR" />
+  <meta property="og:title" content="Whiskey Resto Bar · Música en vivo en Castelar" />
+  <meta property="og:description" content="Bandas de jueves a sábado en Carlos Casares 970, Castelar. Reservá tu mesa por WhatsApp." />
+  <meta property="og:url" content="%SITE%/" />
+  <meta property="og:image" content="%SITE%/og.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="El escenario de Whiskey Resto Bar con la batería y las luces encendidas, y el logo del bar" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Whiskey Resto Bar · Música en vivo en Castelar" />
+  <meta name="twitter:description" content="Bandas de jueves a sábado en Carlos Casares 970, Castelar. Reservá tu mesa por WhatsApp." />
+  <meta name="twitter:image" content="%SITE%/og.jpg" />
+  <script type="application/ld+json">%JSONLD%</script>
+  <!-- modo pasos desde el primer pintado. Si el JS no llega a cargar, vuelve a la página común scrolleable (y sin loader) -->
+  <script>
+    (function (d) {
+      d.classList.add('js');
+      addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT') d.classList.remove('js'); }, true);
+    })(document.documentElement);
+  </script>
 </head>
 <body>
   <a class="skip" href="#la-casa">Saltar al contenido</a>
 
-  <!-- ESCENARIO: fondo fijo. El 3D se monta en el canvas; los pósters son el respaldo sin 3D. -->
+  <!-- ESCENARIO: fondo fijo. El 3D se monta en el canvas; los pósters son el respaldo sin 3D.
+       hero-p / hero-l: el frame 0 exacto del 3D en vertical y en horizontal (npm run hero-shot), con su versión
+       borrosa inline (LQIP). Solo respaldo: data-srcset, se pide recién si el 3D no llega (src/main.ts).
+       Vertical = relación de aspecto menor a 0,9, el mismo corte que la cámara -->
   <div class="stage" aria-hidden="true">
     <div class="stage__posters" data-posters>
-      <picture class="is-active" data-poster="stage-wide">
-        <source media="(max-width: 768px)" srcset="/renders/stage-wide-m-480.webp 480w, /renders/stage-wide-m-960.webp 960w" sizes="100vw" />
-        <img src="/renders/stage-wide-1400.webp" srcset="/renders/stage-wide-960.webp 960w, /renders/stage-wide-1400.webp 1400w, /renders/stage-wide-1920.webp 1920w" sizes="100vw" alt="" fetchpriority="high" />
+      <picture class="is-active stage__hero" data-poster="hero" style="--lqip-p: %LQIP:p%; --lqip-l: %LQIP:l%">
+        <source media="(max-aspect-ratio: 899/1000)" type="image/avif" data-srcset="/renders/hero-p-480.avif 480w, /renders/hero-p-760.avif 760w, /renders/hero-p-1140.avif 1140w" sizes="89vh" />
+        <source media="(max-aspect-ratio: 899/1000)" type="image/webp" data-srcset="/renders/hero-p-480.webp 480w, /renders/hero-p-760.webp 760w, /renders/hero-p-1140.webp 1140w" sizes="89vh" />
+        <source type="image/avif" data-srcset="/renders/hero-l-1200.avif 1200w, /renders/hero-l-1800.avif 1800w, /renders/hero-l-2400.avif 2400w" sizes="max(100vw, 240vh)" />
+        <img data-src="/renders/hero-l-1800.webp" data-srcset="/renders/hero-l-1200.webp 1200w, /renders/hero-l-1800.webp 1800w, /renders/hero-l-2400.webp 2400w" sizes="max(100vw, 240vh)" alt="" />
       </picture>
+      <!-- sin JS: con JS el navegador no descarga lo que está adentro de noscript -->
+      <noscript><img src="/renders/hero-l-1200.webp" alt="" /></noscript>
     </div>
     <canvas class="stage__canvas"></canvas>
     <div class="stage__veil"></div>
     <div class="stage__blur"></div>
   </div>
 
-  <div class="loader" aria-hidden="true"><div class="loader__bar"><span></span></div></div>
+  <!-- Loader: tapa la escena hasta que el 3D está en vivo y fluido (src/main.ts). La línea avanza con el progreso real. -->
+  <div class="loader" data-loader role="progressbar" aria-label="Cargando el escenario" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <img class="loader__logo" src="/logo-480.webp" srcset="/logo-240.webp 240w, /logo-480.webp 480w" sizes="(min-width: 900px) 240px, 180px" alt="" width="860" height="604" fetchpriority="high" />
+    <span class="loader__line" aria-hidden="true"></span>
+    <p class="loader__cap" aria-hidden="true">Probando sonido</p>
+  </div>
 
   <header class="nav" data-nav>
     <a class="nav__logo" href="#inicio" aria-label="Whiskey Resto Bar, volver al inicio">
-      <img src="/logo.png" alt="Whiskey Resto Bar" width="860" height="604" />
+      <img src="/logo-240.webp" srcset="/logo-240.webp 240w, /logo-480.webp 480w" sizes="80px" alt="Whiskey Resto Bar" width="860" height="604" />
     </a>
     <nav aria-label="Secciones">
       <ul class="nav__links">
@@ -41,26 +77,27 @@
         <li><a href="#faq">Preguntas</a></li>
       </ul>
     </nav>
-    <a class="btn btn--sec btn--sm nav__cta" data-wa="general" href="#mesa">Reservar</a>
+    <a class="btn btn--sec btn--sm nav__cta" href="#reservar">Reservar</a>
   </header>
 
   <!-- Indicador de pasos (lo arma main.ts a partir de los aria-label de cada paso) -->
   <nav class="dots" aria-label="Pasos" data-dots></nav>
 
   <!-- PASOS: cada <section data-step> ocupa la pantalla. El orden de acá es el orden de la página. -->
-  <main id="main" class="steps" data-steps>
-    <section class="step step--hero" id="inicio" data-step aria-label="Inicio" data-hero></section>
+  <main id="main" class="steps" data-steps aria-busy="true">
+    <section class="step step--hero" id="inicio" data-step aria-label="Inicio" data-hero>
+      <!-- el build lo completa con HERO de src/config.ts (src/markup.ts) -->
+      %HERO%
+    </section>
 
     <section class="step step--pitch" id="la-casa" data-step aria-label="La casa" data-pitch></section>
-
-    <section class="step step--mesa" id="mesa" data-step aria-label="Tu mesa y tu fecha" data-mesa></section>
 
     <section class="step step--agenda agenda" id="agenda" data-step aria-label="Agenda">
       <div class="step__in agenda__in">
         <header class="agenda__head" data-in>
           <p class="kicker">Agenda</p>
           <h2 id="agenda-title" class="agenda__title">Qué pasa arriba del escenario.</h2>
-          <p class="agenda__lede">Bandas, stand-up, teatro y lo que venga. Tocá una noche para ver quién sube, cuánto sale la entrada y reservar mesa.</p>
+          <p class="agenda__lede">Elegí una noche para ver quién sube, cuánto sale la entrada y reservar mesa.</p>
         </header>
         <div class="cal" data-cal>
           <div class="cal__ticket" data-in>
@@ -101,7 +138,7 @@
             <span class="menu__ind" aria-hidden="true"></span>
           </div>
         </div>
-        <div class="menu__panels scroll" data-menu-panels data-scroll data-in></div>
+        <div class="menu__panels scroll" data-menu-panels data-scroll data-in tabindex="0" role="region" aria-label="Productos de la categoría"></div>
       </div>
     </section>
 
@@ -141,9 +178,9 @@
         <div class="faq__side" data-in>
           <p class="kicker">Preguntas</p>
           <h2 id="faq-title" class="poster">Antes de venir.</h2>
-          <p class="faq__more">¿Te quedó alguna duda? Escribinos por WhatsApp y te contestamos.</p>
+          <p class="faq__more">¿Otra duda? Escribinos por WhatsApp.</p>
         </div>
-        <div class="faq__list scroll" data-faq data-scroll data-in></div>
+        <div class="faq__list scroll" data-faq data-scroll data-in tabindex="0" role="region" aria-label="Preguntas frecuentes"></div>
       </div>
     </section>
 
@@ -151,24 +188,50 @@
       <div class="step__in cta__in">
         <div class="cta__main">
           <h2 id="cta-title" class="cta__title" data-in><span class="line">¿Venís</span><span class="line">este finde?</span></h2>
-          <a class="btn btn--lg" data-wa="general" href="#mesa" data-in>
-            Escribinos por WhatsApp<span class="btn__arr" data-ico="arrow"></span>
-          </a>
+          <p class="cta__text" data-in>Te guardamos la mesa. Si es un cumple o un evento, también lo armamos acá.</p>
+          <div class="cta__ctas" data-in>
+            <a class="btn btn--lg" data-wa="general" href="%WA:general%" target="_blank" rel="noopener">Reservar mesa<span class="btn__arr" data-ico="arrow"></span></a>
+            <a class="btn btn--sec" data-wa="privado" href="%WA:privado%" target="_blank" rel="noopener">Consultar por un cumple o evento<span class="btn__arr" data-ico="arrow"></span></a>
+          </div>
         </div>
-        
       </div>
     </section>
 
     <section class="step step--datos" id="datos" data-step aria-label="Dónde y cuándo">
       <div class="step__in datos__in">
         <footer class="footer">
-          <h2 class="footer__logo" data-in><img src="/logo.png" alt="Whiskey Resto Bar" width="860" height="604" loading="lazy" decoding="async" data-light-rest /></h2>
-          <dl class="footer__rows" data-in>
-            <div class="footer__row"><dt>Dónde</dt><dd><a class="btn btn--link" data-maps href="#"><span data-ico="pin"></span><span>Carlos Casares 970, Castelar</span></a></dd></div>
-            <div class="footer__row"><dt>Cuándo</dt><dd><span class="footer__val"><span data-ico="clock"></span><span data-hours></span></span></dd></div>
-            <div class="footer__row"><dt>Redes</dt><dd><ul class="footer__social" data-social></ul></dd></div>
-          </dl>
-          <p class="footer__fine" data-in>Demo · artistas, precios y opiniones ficticios · imágenes generadas por código</p>
+          <div class="footer__brand" data-in>
+            <h2 class="footer__logo"><img data-src="logo-480.webp" data-srcset="logo-480.webp 480w, logo-860.webp 860w" sizes="(min-width: 900px) 400px, 220px" alt="Whiskey Resto Bar" width="860" height="604" decoding="async" data-light-rest /></h2>
+          </div>
+          <div class="footer__info" data-in>
+            <div class="footer__item footer__item--wide" data-next hidden>
+              <p class="footer__k">Próxima fecha</p>
+              <div data-next-body></div>
+            </div>
+            <div class="footer__item">
+              <p class="footer__k">Dónde</p>
+              <p class="footer__v">Carlos Casares 970, Castelar</p>
+              <a class="btn btn--sec footer__go" data-maps href="#">Cómo llegar<span class="btn__arr" data-ico="arrow"></span></a>
+            </div>
+            <div class="footer__item">
+              <p class="footer__k">Cuándo</p>
+              <p class="footer__v" data-hours>Jueves a sábado, desde las 20</p>
+            </div>
+            <div class="footer__item footer__item--wide">
+              <p class="footer__k" id="footer-redes">Redes</p>
+              <div class="footer__row">
+                <ul class="footer__social" data-social aria-labelledby="footer-redes"></ul>
+                <!-- volver arriba: flecha; el click lleva al hero (src/main.ts) -->
+                <button type="button" class="btn btn--ico pint" data-top aria-label="Volver arriba">
+                  <span class="pint__tip" aria-hidden="true">Volver arriba</span>
+                  <svg class="pint__svg" viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <path d="M16 25V7M9 14l7-7 7 7" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          <p class="footer__fine" data-in><span>© 2026 Whiskey Resto Bar · Castelar</span><span>Demo: artistas, precios y opiniones inventados. Imágenes generadas por código.</span></p>
         </footer>
       </div>
     </section>

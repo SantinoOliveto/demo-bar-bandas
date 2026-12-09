@@ -76,8 +76,10 @@ export function validateShow(x: unknown): { ok: true; show: Show } | { ok: false
   if (!Array.isArray(s.participantes) || !s.participantes.length) return fail('sin participantes');
   for (const p of s.participantes) {
     if (!isStr(p?.nombre) || !isStr(p?.rol)) return fail('participante sin nombre o rol');
-    if (!Array.isArray(p.fotos) || p.fotos.some((f) => !isUrl(f?.url) || typeof f.alt !== 'string')) return fail(`fotos inválidas en ${p.nombre}`);
-    if (p.links && Object.entries(p.links).some(([k, v]) => !LINK_KEYS.includes(k) || !isUrl(v))) return fail(`links inválidos en ${p.nombre}`);
+    // una foto o un link roto no tira el show entero: se descarta solo ese dato, con aviso
+    const bad = (what: string) => { console.warn(`[agenda] ${id} (${p.nombre}): se descarta ${what}`); return false; };
+    p.fotos = (Array.isArray(p.fotos) ? p.fotos : []).filter((f) => (isUrl(f?.url) && typeof f.alt === 'string') || bad(`foto "${f?.url}"`));
+    if (p.links) p.links = Object.fromEntries(Object.entries(p.links).filter(([k, v]) => (LINK_KEYS.includes(k) && isUrl(v)) || bad(`link ${k}`)));
   }
   const e = s.entrada;
   if (!e || typeof e.precio !== 'number' || e.precio < 0 || !TICKETS.includes(e.estado)) return fail('entrada inválida');
@@ -101,6 +103,23 @@ export function relativeISO(offsetDays: number, time: string, now = new Date()) 
   const [y, m, d] = dayKey(now).split('-').map(Number);
   const t = new Date(Date.UTC(y, m - 1, d + offsetDays));
   return `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}-${pad(t.getUTCDate())}T${time}:00-03:00`;
+}
+
+// ---------- estado del bar (footer) ----------
+export interface Schedule { /** días que abre (0 = domingo) */ days: number[]; /** hora de apertura */ open: number; /** hora de cierre de la madrugada siguiente */ close: number }
+const DAY_NAME = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const hourFmt = new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'short', hour: 'numeric', hourCycle: 'h23' });
+
+/** "Abierto ahora", "Hoy abrimos a las 20", "Mañana abrimos…" o "Volvemos el jueves…", con la hora de Buenos Aires */
+export function barStatus(s: Schedule, now = new Date()): { open: boolean; text: string } {
+  const p = Object.fromEntries(hourFmt.formatToParts(now).map((x) => [x.type, x.value]));
+  const day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday), h = +p.hour;
+  const opens = (d: number) => s.days.includes((d + 7) % 7);
+  if ((opens(day) && h >= s.open) || (opens(day - 1) && h < s.close)) return { open: true, text: 'Abierto ahora' };
+  if (opens(day)) return { open: false, text: `Hoy abrimos a las ${s.open}` };
+  if (opens(day + 1)) return { open: false, text: `Mañana abrimos a las ${s.open}` };
+  let k = 2; while (k < 7 && !opens(day + k)) k++;
+  return { open: false, text: `Volvemos el ${DAY_NAME[(day + k) % 7]} a las ${s.open}` };
 }
 
 // ---------- .ics ----------

@@ -23,6 +23,15 @@ function clean(raw: unknown): Show[] {
 }
 const inRange = (s: Show, { from, to }: DateRange) => { const t = Date.parse(s.fecha); return t >= from.getTime() && t < to.getTime(); };
 
+/** El JSON local nombra las fotos relativas a public/ ("renders/x.webp"): se resuelven a una URL absoluta contra
+ *  BASE_URL y la página (BASE_URL es "./" en el build, para que funcione servido desde cualquier ruta) */
+const asset = (u: unknown) => (typeof u === 'string' && u && !/^([a-z]+:)?\/\//i.test(u) && !u.startsWith('/') ? new URL(import.meta.env.BASE_URL + u, document.baseURI).href : u);
+function withAssets(s: Record<string, unknown>) {
+  const ps = s.participantes;
+  if (Array.isArray(ps)) for (const p of ps) if (Array.isArray(p?.fotos)) for (const f of p.fotos) if (f) f.url = asset(f.url);
+  return s;
+}
+
 /**
  * Lee public/data/shows.example.json. Para que la demo no quede vieja, cada ítem puede traer
  * `offsetDias` + `hora` en lugar de `fecha`, y se convierte a una fecha relativa a hoy.
@@ -32,7 +41,7 @@ export function createLocalShowsRepository(url = `${import.meta.env.BASE_URL}dat
   const load = () => (all ??= fetch(url)
     .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
     .then((items: Record<string, unknown>[]) => clean(items.map(({ offsetDias, hora, ...s }) =>
-      typeof offsetDias === 'number' && typeof hora === 'string' ? { ...s, fecha: relativeISO(offsetDias, hora) } : s)))
+      withAssets(typeof offsetDias === 'number' && typeof hora === 'string' ? { ...s, fecha: relativeISO(offsetDias, hora) } : s))))
     .catch((e) => { all = null; throw e; })); // permitir reintentar
   return {
     getShows: async (range) => (await load()).filter((s) => inRange(s, range)),

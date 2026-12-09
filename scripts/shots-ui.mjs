@@ -31,15 +31,15 @@ for (const vp of VPS) {
   const go = async (i, wait = 1500) => { await page.evaluate((k) => window.__steps.go(k), i); await page.waitForTimeout(wait); };
   const idx = async (id) => page.evaluate((x) => [...document.querySelectorAll('[data-step]')].findIndex((s) => s.id === x), id);
 
-  // "Tu mesa y tu fecha": reposo (en touch el haz se posa solo sobre el CTA) y secuencia del haz yendo al botón
-  await go(await idx('mesa'), 2200);
-  await shot('mesa-reposo');
+  // paso final de reserva: reposo (en touch el haz se posa solo sobre "Reservar mesa") y secuencia del haz yendo al botón
+  await go(await idx('reservar'), 2200);
+  await shot('reservar-reposo');
   if (!vp.mobile) {
-    const b = await page.$('#mesa .btn:not(.btn--sec)');
+    const b = await page.$('#reservar .cta__ctas .btn:not(.btn--sec)');
     const r = await b.boundingBox();
     await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
     for (let f = 0; f < 8; f++) { await page.screenshot({ path: path.join(dir, `beam-${f}.jpg`), quality: 70 }); await page.waitForTimeout(60); }
-    await page.waitForTimeout(300); await shot('mesa-hover');
+    await page.waitForTimeout(300); await shot('reservar-hover');
     await page.mouse.move(5, vp.height - 5); await page.waitForTimeout(700);
   }
   // filtros: estado inicial, a mitad del deslizamiento y final
@@ -66,7 +66,7 @@ for (const vp of VPS) {
   // estados de los botones: cada fila un estado
   await page.evaluate(() => {
     const ico = (n) => document.querySelector(`.footer__social .ico`).outerHTML;
-    const arr = document.querySelector('#mesa .btn__arr').outerHTML;
+    const arr = document.querySelector('#reservar .btn__arr').outerHTML;
     const row = (st) => `<div class="lab-row" data-st="${st}"><b>${st}</b>
       <button class="btn">Reservar mesa${arr}</button>
       <button class="btn btn--sec">Consultar por un cumple${arr}</button>

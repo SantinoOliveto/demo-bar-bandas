@@ -27,7 +27,7 @@ export function buildDrum(r: number, depth: number, lugs = 8, front?: THREE.Text
   for (let i = 0; i < lugs; i++) {
     const a = (i / lugs) * Math.PI * 2;
     const c = Math.cos(a), sn = Math.sin(a);
-    const lug = new THREE.Mesh(new THREE.CapsuleGeometry(0.0075, Math.min(0.05, depth * 0.3), 4, 8), M.chrome());
+    const lug = new THREE.Mesh(new THREE.CapsuleGeometry(0.0075, Math.min(0.05, depth * 0.3), 6, 16), M.chrome());
     lug.position.set(c * (r + 0.008), 0, sn * (r + 0.008)); g.add(lug);
     [1, -1].forEach((s) => g.add(rod(V(c * (r + 0.009), s * (depth / 2 + 0.012), sn * (r + 0.009)), V(c * (r + 0.009), s * depth * 0.2, sn * (r + 0.009)), 0.0025, M.chrome(), 6)));
   }

@@ -16,10 +16,17 @@ const P: Record<string, string> = {
   clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
   arrow: '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
   calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>',
+  // tipos de evento de la agenda (misma grilla y trazo). Nota y libro: Lucide (ISC); micrófono de pie, máscaras y
+  // banderines: dibujados para este proyecto, pensados para leerse a 14–16 px
+  'musica-en-vivo': '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  'stand-up': '<rect x="9" y="2" width="6" height="10" rx="3"/><path d="M6.5 9.5a5.5 5.5 0 0 0 11 0"/><path d="M12 15v5"/><path d="M8 22l4-2 4 2"/>',
+  'teatro': '<path d="M10 3.4c3-1.2 8.6-1.2 12 0v6a6 6 0 0 1-7.6 5.8"/><path d="M14.2 7.2h.01"/><path d="M18.6 7.2h.01"/><path d="M14.6 11.4c1.1-.8 2.9-.8 4 0"/><path d="M2 9.4c3-1.2 8.6-1.2 12 0v6a6 6 0 0 1-12 0z"/><path d="M5.6 13.2h.01"/><path d="M10.4 13.2h.01"/><path d="M6 17c1.1 1 2.9 1 4 0"/>',
+  'festival': '<path d="M3 21V3"/><path d="M21 21V3"/><path d="M3 5c5.5 3.2 12.5 3.2 18 0"/><path d="M5.4 6.4h3.6L7.2 11.4z"/><path d="M10.2 7.4h3.6L12 12.6z"/><path d="M15 6.4h3.6l-1.8 5z"/>',
+  'cultural': '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
 };
 export const LABEL: Record<string, string> = {
   instagram: 'Instagram', youtube: 'YouTube', facebook: 'Facebook', spotify: 'Spotify', tiktok: 'TikTok',
   soundcloud: 'SoundCloud', bandcamp: 'Bandcamp', whatsapp: 'WhatsApp', web: 'Web',
 };
-export const icon = (name: string, size = 20) =>
-  `<svg class="ico" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${P[name] ?? P.web}</svg>`;
+export const icon = (name: string, size = 20, cls = '') =>
+  `<svg class="ico${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${P[name] ?? P.web}</svg>`;

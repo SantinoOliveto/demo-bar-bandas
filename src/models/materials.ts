@@ -1,6 +1,6 @@
 // Materiales compartidos por el escenario 3D y los renders estáticos.
 import * as THREE from 'three';
-import { pxTex, normalTex, drawTex, fbm, vnoise, mix, smooth, rand } from './tex';
+import { pxTex, normalTex, drawTex, fbm, vnoise, mix, smooth, rand, canvas2d } from './tex';
 
 /** Calidad global: el hero en mobile baja resolución de texturas y segmentos. */
 export const Q = { tex: 1024, seg: 1 };
@@ -173,22 +173,42 @@ export function rugMat() {
   });
 }
 
-/** Jardín vertical: miles de hojitas dibujadas */
+/** Jardín vertical: 4 capas de hojas (atrás oscuras = oclusión, adelante claras), con normal map de relieve
+ *  y variación de color por mata. Color y altura se dibujan juntos para que el relieve coincida con las hojas. */
 export function foliage() {
   return once('foliage', () => {
-    const map = drawTex(Q.tex, Q.tex, (ctx, w, h) => {
-      ctx.fillStyle = '#0b1408'; ctx.fillRect(0, 0, w, h);
-      const n = Math.round(w * h / 90);
-      for (let i = 0; i < n; i++) {
-        const x = rand() * w, y = rand() * h, s = 4 + rand() * 9 * (w / 1024);
-        const g = 40 + rand() * 90;
-        ctx.fillStyle = `rgb(${g * 0.35},${g},${g * 0.25})`;
-        ctx.save(); ctx.translate(x, y); ctx.rotate(rand() * Math.PI * 2);
-        ctx.beginPath(); ctx.ellipse(0, 0, s, s * 0.35, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
+    const W = Q.tex;
+    // color y altura se dibujan juntos (mismas hojas); dentro de drawTex para que el worker lo grabe: al reproducir
+    // no se dibuja nada y el normal map también viene grabado (H no se usa)
+    let H: Uint8ClampedArray | null = null;
+    const map = drawTex(W, W, (c) => {
+      const hgt = canvas2d(W, W), h = hgt.getContext('2d')!;
+      c.fillStyle = '#050904'; c.fillRect(0, 0, W, W);
+      h.fillStyle = '#000'; h.fillRect(0, 0, W, W);
+      const k = W / 1024;
+      for (let layer = 0; layer < 4; layer++) {
+        const n = Math.round((W * W / 260) * (layer === 3 ? 0.6 : 1));
+        const lift = 0.3 + layer * 0.22; // capas de adelante más claras (menos oclusión)
+        for (let i = 0; i < n; i++) {
+          const x = rand() * W, y = rand() * W, len = (7 + rand() * 9) * k, wid = len * (0.38 + rand() * 0.12);
+          // matas: el tono varía suave por zona, no por hoja (si no, se lee como ruido)
+          const zone = vnoise(x / W * 6, y / W * 6);
+          const g = (70 + zone * 70 + rand() * 25) * lift;
+          const ang = rand() * Math.PI * 2;
+          for (const [ctx, fill, tip] of [[c, `rgb(${g * 0.42 | 0},${g | 0},${g * 0.28 | 0})`, `rgb(${g * 0.6 | 0},${Math.min(255, g * 1.35) | 0},${g * 0.4 | 0})`], [h, `rgb(${40 + layer * 50},0,0)`, `rgb(${70 + layer * 50},0,0)`]] as const) {
+            ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+            // degradé base→punta: la base queda en sombra, la punta toma luz
+            const gr = ctx.createLinearGradient(-len, 0, len, 0); gr.addColorStop(0, fill); gr.addColorStop(1, tip);
+            ctx.fillStyle = gr;
+            ctx.beginPath(); ctx.moveTo(-len, 0); ctx.quadraticCurveTo(0, -wid, len, 0); ctx.quadraticCurveTo(0, wid, -len, 0); ctx.fill();
+            ctx.restore();
+          }
+        }
       }
+      H = h.getImageData(0, 0, W, W).data;
     });
-    map.repeat.set(3, 1);
-    return new THREE.MeshStandardMaterial({ map, roughness: 0.7, bumpMap: map, bumpScale: 2 });
+    const normalMap = normalTex(W, W, (u, v) => H![(Math.floor(v * W) * W + Math.floor(u * W)) * 4] / 255, 3);
+    for (const t of [map, normalMap]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.repeat.set(3, 2.5); t.needsUpdate = true; } // ~1,2 m por tile en la caja de 3,6 × 3 m
+    return new THREE.MeshStandardMaterial({ map, roughness: 0.62, normalMap, normalScale: new THREE.Vector2(1.2, 1.2) });
   });
 }

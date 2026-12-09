@@ -33,8 +33,10 @@ export function createSteps(els: HTMLElement[], transition: (from: number, to: n
     if (i === cur || busy) return;
     const from = cur;
     cur = i; busy = true;
-    els.forEach((el, k) => (el.inert = k !== i));
+    // primero la transición (lee estilos para armar las animaciones) y después inert (los ensucia): al revés, cada
+    // lectura forzaba a recalcular los estilos de toda la página en el mismo click (~26 ms con CPU 4x)
     const ms = transition(from, i);
+    els.forEach((el, k) => (el.inert = k !== i));
     onChange(i);
     history.replaceState(null, '', i ? `#${els[i].id}` : location.pathname + location.search);
     setTimeout(() => { busy = false; els[i].focus({ preventScroll: true }); }, ms);
@@ -111,6 +113,13 @@ export function createSteps(els: HTMLElement[], transition: (from: number, to: n
     if (i < 0) return;
     e.preventDefault();
     go(i);
+  });
+
+  // hash cambiado desde afuera (link externo, la barra de direcciones): va a ese paso.
+  // Los pasos no apilan historial (replaceState), así que "atrás" sale de la página en vez de recorrer pasos.
+  window.addEventListener('hashchange', () => {
+    const i = els.findIndex((el) => `#${el.id}` === location.hash);
+    if (i >= 0) go(i);
   });
 
   // estado inicial (deep link por paso)

@@ -1,6 +1,7 @@
 // Recorrido de cámara por pasos. Sin three: lo usan el 3D, el velo y los pósters de respaldo.
 // Cada paso es una parada (Key) en y = índice del paso. Si un paso trae varios planos, se reparten
-// entre y e y + TOUR y la cámara los recorre mientras el paso está en pantalla.
+// entre y e y + TOUR y la cámara los recorre en loop mientras el paso está en pantalla (el último plano repite el
+// primero, así el loop cierra sin salto).
 import type { ShotKey } from '../models/stage';
 
 export interface Look {
@@ -36,14 +37,16 @@ export interface StageState {
   /** color y fuerza extra de los haces cuando hay un evento abierto en la agenda */
   tint: { color: number; k: number };
   /** control de la UI al que apunta un haz (ver stageLight.ts): x, y en pantalla (-1..1), k = intensidad (0 = suelto) */
-  focus: { x: number; y: number; k: number };
+  focus: { x: number; y: number; k: number; /** enfoque automático (touch): llega más lento (~750 ms) y abre el pozo */ slow?: boolean };
+  /** escena quieta en su frame 0 (reloj en 0, mira de los PAR al centro): igual a la imagen del hero, hasta que
+   *  termina el fundido de entrada. Ver goLive en main.ts y scripts/hero-shot.mjs */
+  hold?: boolean;
 }
 
 /** Tramo que ocupan los planos de un paso con recorrido (de y a y + TOUR) */
 export const TOUR = 0.75;
 
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
-const smooth = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
@@ -57,16 +60,20 @@ export function buildKeys(ids: string[], journey: Record<string, Look | Look[]>)
   });
 }
 
-/** Tramo actual: paradas a y b, avance de cámara k (con pausa en cada parada) y ambiente interpolado. */
+/** Tramo actual: paradas a y b, avance de cámara k (con pausa en cada parada) y ambiente interpolado.
+ *  Se llama en cada frame (página y 3D): devuelve siempre el mismo objeto, para no generar basura. Usalo en el
+ *  momento, no lo guardes */
+const out = { a: null as unknown as Key, b: null as unknown as Key, k: 0, dim: 0, blur: 0, beam: 0, cool: 0, nearest: null as unknown as Key };
 export function sample(keys: Key[], y: number) {
   let i = 0;
   while (i < keys.length - 2 && y >= keys[i + 1].y) i++;
   const a = keys[i], b = keys[Math.min(i + 1, keys.length - 1)];
   const t = b.y > a.y ? clamp((y - a.y) / (b.y - a.y)) : 0;
-  const k = easeInOut(smooth(0.15, 0.85, t));
-  return {
-    a, b, k,
-    dim: lerp(a.dim, b.dim, k), blur: lerp(a.blur, b.blur, k), beam: lerp(a.beam, b.beam, k), cool: lerp(a.cool, b.cool, k),
-    nearest: t < 0.5 ? a : b,
-  };
+  // viaje en el 64 % central del tramo con power3.inOut (buena aceleración y frenado, sin el doble easing de antes,
+  // que arrancaba lentísimo y se disparaba en el medio) y el resto quieta en cada plano
+  const k = easeInOut(clamp((t - 0.18) / 0.64));
+  out.a = a; out.b = b; out.k = k;
+  out.dim = lerp(a.dim, b.dim, k); out.blur = lerp(a.blur, b.blur, k); out.beam = lerp(a.beam, b.beam, k); out.cool = lerp(a.cool, b.cool, k);
+  out.nearest = t < 0.5 ? a : b;
+  return out;
 }

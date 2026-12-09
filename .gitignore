@@ -3,3 +3,5 @@ dist
 renders-raw
 *.log
 .DS_Store
+test-results/
+playwright-report/
