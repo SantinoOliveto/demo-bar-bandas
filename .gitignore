@@ -5,3 +5,11 @@ renders-raw
 .DS_Store
 test-results/
 playwright-report/
+
+# Cloudflare / wrangler
+.wrangler/
+.dev.vars*
+
+# variables locales (VITE_SHOWS_API_URL, etc.)
+.env
+.env.*

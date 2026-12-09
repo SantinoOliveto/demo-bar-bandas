@@ -1,0 +1,7 @@
+// Cloudflare Workers: sitio estático, sin código de Worker. Workers Builds corre `npm run build` y sube dist/.
+// "name" tiene que coincidir con el nombre del Worker en el dashboard.
+{
+  "name": "demo-bar-bandas",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist" }
+}
